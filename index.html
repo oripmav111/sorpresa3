@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>para usted departe de randy</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            background-color: #ffe6e6; /* Rosa suave */
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: background-color 0.5s;
+            animation: colorCycle 10s infinite;
+        }
+
+        h1, h2, p {
+            color: #d63384;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #ff4d88;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+            touch-action: manipulation;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background-color: #ff1a66;
+        }
+
+        /* Estilos del juego */
+        #game-area {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            border: 2px dashed #ff4d88;
+            border-radius: 10px;
+            margin: 20px auto;
+            background: white;
+        }
+
+        #target {
+            width: 70px;
+            height: 70px;
+            background-color: red;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 20px;
+            user-select: none;
+        }
+
+        #target:hover {
+            animation: heartbeat 0.5s infinite;
+            box-shadow: 0 0 15px red;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* Estilos de miedo */
+        body.scary-mode {
+            background-color: black !important;
+            animation: none !important;
+            animation: flash-scare 0.1s infinite !important;
+        }
+        @keyframes flash-scare {
+            0% { background-color: black; }
+            50% { background-color: #500000; }
+            100% { background-color: black; }
+        }
+        body.scary-mode h1, body.scary-mode p {
+            color: red;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        #scary-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 1;
+            animation: zoom-scare 0.2s forwards;
+        }
+        @keyframes zoom-scare {
+            0% { transform: scale(0.1); }
+            80% { transform: scale(1.4); }
+            100% { transform: scale(1.2); }
+        }
+
+        /* Lluvia de corazones */
+        .heart {
+            position: fixed;
+            top: -50px;
+            animation: fall linear forwards;
+            z-index: 9999;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+
+        @keyframes colorCycle {
+            0% { background-color: #ffe6e6; }
+            25% { background-color: #ffccdd; }
+            50% { background-color: #e6ccff; }
+            75% { background-color: #ffcccc; }
+            100% { background-color: #ffe6e6; }
+        }
+
+        /* Efectos de partículas para el juego */
+        .particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #ff4d88;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 0.5s linear forwards;
+        }
+        @keyframes explode {
+            to {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        /* Estilos del Panel de Admin */
+        #admin-btn {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.2);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 10000;
+        }
+        #admin-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border: 2px solid #d63384;
+            border-radius: 10px;
+            z-index: 10001;
+            max-height: 80vh;
+            overflow-y: auto;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            text-align: left;
+            color: #333;
+        }
+        #history-list {
+            list-style: none;
+            padding: 0;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+        }
+        #history-list li {
+            border-bottom: 1px solid #eee;
+            padding: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        #history-list li:nth-child(odd) {
+            background-color: #f9f9f9;
+        }
+        .close-admin {
+            display: inline-block;
+            margin: 10px 5px 0;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            padding: 8px 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla 1: El Piropo -->
+    <div id="screen-intro">
+        <h1>¡Hola!</h1>
+        <p>Antes de empezar, tengo que decirte algo...</p>
+        <p id="typewriter-text" style="font-size: 24px; font-weight: bold; min-height: 27px;"></p>
+        <button id="btn-start" class="hidden" onclick="startGame()">Jugar un juego</button>
+    </div>
+
+    <!-- Pantalla 2: El Juego -->
+    <div id="screen-game" class="hidden">
+        <h2>Atrapa el corazón 5 veces ❤️</h2>
+        <p>Puntuación: <span id="score">0</span></p>
+        <p>Tiempo restante: <span id="timer">60</span>s</p>
+        <div id="game-area">
+            <div id="target" onclick="clickTarget(event)">❤️</div>
+        </div>
+    </div>
+
+    <!-- Pantalla 3: La Propuesta -->
+    <div id="screen-proposal" class="hidden">
+        <h1>¡Eres muy buena en esto! 😲</h1>
+        <p>Pero ahora vamos al punto importante...</p>
+        <h2>Me gustas mucho. ¿Quieres ser mi novia? 💍</h2>
+        <button onclick="sayYes()">¡SÍ! 😍</button>
+        <button id="btn-no" onmouseover="avoidNo()" onclick="avoidNo()">No... 🙄</button>
+    </div>
+
+    <!-- Pantalla 4: Resultado SI -->
+    <div id="screen-yes" class="hidden">
+        <h1>¡SABÍA QUE DIRÍAS QUE SÍ! ❤️</h1>
+        <p>Me haces la persona más feliz del mundo.</p>
+        <div style="font-size: 100px;">💑</div>
+    </div>
+
+    <!-- Pantalla 5: Resultado NO (Troleo) -->
+    <div id="screen-no" class="hidden">
+        <h1 style="font-size: 60px; color: red; text-shadow: 4px 4px 0px black;">GAME OVER</h1>
+        <div style="font-size: 100px; animation: shake 0.1s infinite;">👀</div>
+        <p style="font-size: 24px; color: white; font-weight: bold; text-shadow: 2px 2px red;">Te estoy observando... <br> ¿Segura que quieres irte? <br> <button onclick="location.reload()" style="margin-top: 20px; background: red; border: 2px solid white;">Dame otra oportunidad</button></p>
+        <img id="scary-image" src="https://media.giphy.com/media/3o7TKSjRrfIPjeiQQo/giphy.gif" alt="Scary">
+    </div>
+
+    <!-- Audios -->
+    <audio id="audio-yes" src="sonidos/alegria.mp3.mp3"></audio>
+    <audio id="audio-no" src="sonidos/rechaso.mp3.mp3"></audio>
+
+    <!-- Créditos -->
+    <p style="position: fixed; bottom: 10px; width: 100%; margin: 0; font-size: 12px; opacity: 0.7;">By RANDY</p>
+
+    <!-- Botón Admin -->
+    <button id="admin-btn" onclick="openAdmin()">🔒 Admin</button>
+
+    <!-- Panel Admin -->
+    <div id="admin-panel" class="hidden">
+        <h3 style="color: #d63384; text-align: center; margin-top: 0;">Panel de Control</h3>
+        <p><strong>IP del visitante actual:</strong> <span id="current-ip">Cargando...</span></p>
+        <p><strong>Visitas Totales (Mundial):</strong> <span id="global-visits">Cargando...</span></p>
+        <p style="font-size: 10px; color: #666; margin-bottom: 15px;">* Nota: El historial de abajo solo guarda datos de ESTE dispositivo. El contador de arriba es global.</p>
+        <h4>Historial de Respuestas:</h4>
+        <div style="margin-bottom: 5px; text-align: right;">
+            <select id="filter-select" onchange="loadHistory()" style="padding: 2px; font-size: 12px;">
+                <option value="ALL">Ver Todo</option>
+                <option value="SI">Solo SI</option>
+                <option value="NO">Solo NO</option>
+                <option value="VISITA">Solo Visitas</option>
+            </select>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-weight: bold; padding: 5px; border-bottom: 2px solid #ddd; font-size: 12px;">
+            <span style="width: 15%;">Fecha</span>
+            <span style="width: 20%;">Nombre</span>
+            <span style="width: 25%;">Ubicación/IP</span>
+            <span style="width: 25%;">Dispositivo</span>
+            <span style="width: 15%;">Resp</span>
+        </div>
+        <ul id="history-list"></ul>
+        <div style="text-align: center; margin-top: 10px;">
+            <button class="close-admin" onclick="document.getElementById('admin-panel').classList.add('hidden')">Cerrar</button>
+            <button class="close-admin" onclick="clearHistory()" style="background: #dc3545;">Borrar Datos</button>
+            <button class="close-admin" onclick="downloadHistory()" style="background: #0d6efd;">Descargar</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let noAttempts = 0;
+        const maxScore = 5;
+        let gameInterval;
+        let timerInterval;
+        let timeLeft = 60;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let userIp = "Desconocida";
+        let userName = "Desconocido";
+        let userLocation = "Desconocida";
+        let userDevice = "Desconocido";
+        let userDetails = navigator.userAgent;
+        let ipData = null;
+        let batteryStatus = "No disponible";
+        
+        // Variables para el efecto de escritura
+        const textToType = "Hoy te ves increíblemente hermosa ✨";
+        const typeSpeed = 100; 
+        let charIndex = 0;
+
+        // Detectar dispositivo y modelo (Intento básico)
+        if (/android/i.test(userDetails)) {
+            const match = userDetails.match(/Android.*?; (.*?)\)/);
+            userDevice = match ? "Android: " + match[1] : "Android";
+        } else if (/iPad|iPhone|iPod/.test(userDetails)) {
+            userDevice = "iPhone/iPad";
+        } else if (/windows/i.test(userDetails)) {
+            userDevice = "PC Windows";
+        } else if (/macintosh/i.test(userDetails)) {
+            userDevice = "Mac";
+        }
+        userDevice += ` (${window.screen.width}x${window.screen.height})`;
+
+        // Monitor de Batería Silencioso (Tiempo Real)
+        if (navigator.getBattery) {
+            navigator.getBattery().then(battery => {
+                function updateBat() {
+                    const level = Math.round(battery.level * 100);
+                    const status = battery.charging ? "Cargando ⚡" : "Uso";
+                    batteryStatus = `${level}% (${status})`;
+                    if (ipData) updateUserDetails(); // Actualizar datos silenciosamente
+                }
+                updateBat();
+                // Escuchar cambios sin avisar al usuario
+                battery.addEventListener('levelchange', updateBat);
+                battery.addEventListener('chargingchange', updateBat);
+            });
+        }
+
+        // Obtener IP y Ubicación detallada
+        fetch('https://ipapi.co/json/')
+            .then(response => response.json())
+            .then(data => {
+                ipData = data;
+                userIp = data.ip;
+                userLocation = `${data.city}, ${data.region}, ${data.country_name}`;
+                document.getElementById('current-ip').innerText = `${userIp} (${userLocation})`;
+                updateUserDetails();
+                logAttempt('VISITA');
+            })
+            .catch(err => {
+                console.log('Error IP:', err);
+                // Fallback si falla la geolocalización
+                fetch('https://api.ipify.org?format=json')
+                    .then(res => res.json())
+                    .then(data => {
+                        userIp = data.ip;
+                        document.getElementById('current-ip').innerText = userIp;
+                        logAttempt('VISITA');
+                    });
+            });
+
+        function updateUserDetails() {
+            if (!ipData) return;
+
+            // Recopilar TODA la información pública posible (OSINT básico)
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const connType = connection ? connection.effectiveType : 'N/A';
+            
+            // Obtener Tarjeta Gráfica (GPU)
+            let gpu = "Desconocida";
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                if (gl) {
+                    const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (debugInfo) {
+                        gpu = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+                    }
+                }
+            } catch(e) { gpu = "N/A"; }
+
+            userDetails = [
+                `Batería: ${batteryStatus}`,
+                `ISP: ${ipData.org} (${ipData.asn})`,
+                `GPU: ${gpu}`,
+                `Postal: ${ipData.postal}`,
+                `Coords: ${ipData.latitude}, ${ipData.longitude}`,
+                `Zona: ${ipData.timezone}`,
+                `Idioma: ${navigator.language}`,
+                `Plataforma: ${navigator.platform}`,
+                `CPU: ${navigator.hardwareConcurrency || '?'} núcleos`,
+                `RAM: ~${navigator.deviceMemory || '?'} GB`,
+                `Pantalla: ${window.screen.width}x${window.screen.height} (${window.screen.colorDepth} bit)`,
+                `Touch: ${navigator.maxTouchPoints > 0 ? 'Sí' : 'No'}`,
+                `Conexión: ${connType}`,
+                `Bot: ${navigator.webdriver ? 'Sí' : 'No'}`,
+                `UA: ${navigator.userAgent}`
+            ].join(' | ');
+        }
+
+        function typeWriter() {
+            if (charIndex < textToType.length) {
+                document.getElementById("typewriter-text").innerHTML += textToType.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, typeSpeed);
+            } else {
+                document.getElementById('btn-start').classList.remove('hidden');
+            }
+        }
+
+        function startGame() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            moveTarget();
+
+            // Iniciar contexto de audio si estaba suspendido
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            // Iniciar temporizador
+            timeLeft = 60;
+            document.getElementById('timer').innerText = timeLeft;
+            timerInterval = setInterval(updateTimer, 1000);
+
+            // El corazón se mueve solo cada 1000ms (Mucho más fácil)
+            gameInterval = setInterval(moveTarget, 1000);
+        }
+
+        function moveTarget() {
+            const target = document.getElementById('target');
+            const area = document.getElementById('game-area');
+            const x = Math.random() * (area.clientWidth - 70);
+            const y = Math.random() * (area.clientHeight - 70);
+            target.style.left = x + 'px';
+            target.style.top = y + 'px';
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(gameInterval);
+                clearInterval(timerInterval);
+                document.getElementById('screen-game').classList.add('hidden');
+                alert("¡Se acabó el tiempo! 😱");
+                sayNo(); // Activa el modo miedo si pierde
+            }
+        }
+
+        function clickTarget(event) {
+            clearInterval(gameInterval); // Reiniciar el tiempo al hacer clic
+            
+            // Efectos adictivos (Sonido y Partículas)
+            playPopSound();
+            createParticles(event.clientX, event.clientY);
+
+            score++;
+            document.getElementById('score').innerText = score;
+            if (score >= maxScore) {
+                clearInterval(timerInterval);
+                clearInterval(gameInterval);
+                document.getElementById('screen-game').classList.add('hidden');
+                document.getElementById('screen-proposal').classList.remove('hidden');
+            } else {
+                moveTarget();
+                // Aumentar dificultad: Se hace más rápido con cada punto
+                // Empieza en 1000ms y baja hasta un mínimo de 500ms
+                let newSpeed = Math.max(500, 1000 - (score * 100));
+                gameInterval = setInterval(moveTarget, newSpeed);
+            }
+        }
+
+        function sayYes() {
+            document.getElementById('screen-proposal').classList.add('hidden');
+            document.getElementById('screen-yes').classList.remove('hidden');
+            logAttempt('SI');
+            // Reproducir audio de alegría
+            document.getElementById('audio-yes').play();
+            // Efecto de confeti simple (fondo cambia)
+            document.body.style.backgroundColor = "#ffccdd";
+            setInterval(createHeart, 200);
+            // Abrir WhatsApp con el mensaje
+            window.open('https://wa.me/18095062425?text=si%20acepto', '_blank');
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        // Función para crear explosión de partículas
+        function createParticles(x, y) {
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                document.body.appendChild(particle);
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 60 + 40;
+                const tx = Math.cos(angle) * velocity + 'px';
+                const ty = Math.sin(angle) * velocity + 'px';
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.setProperty('--tx', tx);
+                particle.style.setProperty('--ty', ty);
+                
+                setTimeout(() => particle.remove(), 500);
+            }
+        }
+
+        // Función para sonido de "POP" satisfactorio
+        function playPopSound() {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function avoidNo() {
+            noAttempts++;
+            const btnNo = document.getElementById('btn-no');
+            const messages = [
+                "¡No lo hagas!",
+                "¡Piénsalo bien!",
+                "¿Segura?",
+                "¡No me dejes!",
+                "¡Última advertencia!"
+            ];
+
+            if (noAttempts <= 5) {
+                // Mover el botón a una posición aleatoria
+                const x = Math.random() * (window.innerWidth - btnNo.offsetWidth);
+                const y = Math.random() * (window.innerHeight - btnNo.offsetHeight);
+                btnNo.style.position = 'absolute';
+                btnNo.style.left = x + 'px';
+                btnNo.style.top = y + 'px';
+                btnNo.innerText = messages[noAttempts - 1] || "¡No!";
+            }
+            
+            if (noAttempts === 5) {
+                alert("Está bien... si no me quieres, supongo que todo termina aquí... 💔");
+                sayNo();
+            }
+        }
+
+        function sayNo() {
+            document.getElementById('screen-proposal').classList.add('hidden');
+            document.getElementById('screen-no').classList.remove('hidden');
+            document.body.classList.add('scary-mode');
+            logAttempt('NO');
+            // Reproducir audio de rechazo/miedo
+            document.getElementById('audio-no').play();
+            
+            // Vibrar el celular para más susto
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 800]);
+            
+            // Intentar poner pantalla completa
+            if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        }
+
+        // Funciones del Panel Admin
+        function logAttempt(response) {
+            const history = JSON.parse(localStorage.getItem('love_game_history') || '[]');
+            history.push({
+                date: new Date().toLocaleString(),
+                ip: userIp,
+                name: userName,
+                location: userLocation,
+                device: userDevice,
+                details: userDetails,
+                response: response
+            });
+            localStorage.setItem('love_game_history', JSON.stringify(history));
+            // Actualizar lista si el admin está abierto
+            if (!document.getElementById('admin-panel').classList.contains('hidden')) {
+                loadHistory();
+            }
+        }
+
+        function openAdmin() {
+            const password = prompt("Ingrese la contraseña de administrador:");
+            if (password === "admin123") {
+                document.getElementById('admin-panel').classList.remove('hidden');
+                loadHistory();
+            } else if (password !== null) {
+                alert("Contraseña incorrecta");
+            }
+        }
+
+        function loadHistory() {
+            const list = document.getElementById('history-list');
+            const history = JSON.parse(localStorage.getItem('love_game_history') || '[]');
+            const filter = document.getElementById('filter-select') ? document.getElementById('filter-select').value : 'ALL';
+            list.innerHTML = '';
+            
+            history.reverse().forEach(item => {
+                if (filter !== 'ALL' && item.response !== filter) return;
+
+                const li = document.createElement('li');
+                let color = 'black';
+                if (item.response === 'SI') color = 'green';
+                else if (item.response === 'NO') color = 'red';
+                else if (item.response === 'VISITA') color = 'blue';
+
+                const loc = item.location || item.ip; // Mostrar ubicación si existe, sino IP
+                const dev = item.device || "N/A";
+
+                li.innerHTML = `
+                    <span style="width: 15%; overflow:hidden; font-size:10px;">${item.date}</span>
+                    <span style="width: 20%; overflow:hidden; font-size:10px; font-weight:bold;">${item.name || 'Anónimo'}</span>
+                    <span style="width: 25%; overflow:hidden; font-size:10px;" title="${item.ip}">${loc}</span>
+                    <span style="width: 25%; overflow:hidden; font-size:10px;" title="${item.details || ''}">${dev}</span>
+                    <span style="width: 15%; color: ${color}; font-weight: bold; font-size:10px;">${item.response}</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function downloadHistory() {
+            const history = JSON.parse(localStorage.getItem('love_game_history') || '[]');
+            if (history.length === 0) {
+                alert("No hay historial para descargar.");
+                return;
+            }
+
+            let textContent = "FECHA | IP | UBICACION | DISPOSITIVO | RESPUESTA | INFO_PUBLICA_COMPLETA\n";
+            textContent += "------------------------------------------------------------------------------------------------------------------\n";
+            
+            history.forEach(item => {
+                textContent += `${item.date} | ${item.ip} | ${item.location || 'N/A'} | ${item.device || 'N/A'} | ${item.response} | ${item.details || 'N/A'}\n`;
+            });
+
+            const blob = new Blob([textContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'historial_amor.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearHistory() {
+            if(confirm("¿Borrar historial?")) {
+                localStorage.removeItem('love_game_history');
+                loadHistory();
+            }
+        }
+
+        function updateGlobalCounter() {
+            // Usamos un servicio gratuito de contador (api.counterapi.dev)
+            const namespace = 'randy_juego_amor_v1';
+            const key = 'visitas_totales';
+            
+            fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('global-visits').innerText = data.count;
+                })
+                .catch(err => {
+                    document.getElementById('global-visits').innerText = "N/A (Requiere Internet)";
+                });
+        }
+
+        // Iniciar el efecto de escritura al cargar la página
+        window.onload = function() {
+            typeWriter();
+            updateGlobalCounter();
+        };
+    </script>
+</body>
+</html>
